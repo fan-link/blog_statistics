@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ article.title }}</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .article-header {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .article-title {
+            font-size: 2em;
+            margin: 0;
+        }
+        .article-meta {
+            color: #666;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        .statistics {
+            background-color: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        .statistics h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .stat-item {
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-weight: bold;
+        }
+        .content {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="article-header">
+        <h1 class="article-title">{{ article.title }}</h1>
+        <div class="article-meta">
+            作者: {{ article.author.username }} | 
+            创建时间: {{ article.created_at|date:"Y-m-d H:i" }} | 
+            更新时间: {{ article.updated_at|date:"Y-m-d H:i" }}
+        </div>
+    </div>
+    
+    <div class="content">
+        {{ article.content|linebreaks }}
+    </div>
+    
+    <div class="statistics">
+        <h3>阅读统计</h3>
+        <div class="stat-item">
+            <span class="stat-label">总阅读次数:</span> 
+            <span id="total-readings">{{ statistics.total_readings }}</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">独立阅读人数:</span> 
+            <span id="unique-readers">{{ statistics.unique_readers }}</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">统计时间:</span> 
+            <span id="statistics-timestamp">{{ statistics.timestamp }}</span>
+        </div>
+    </div>
+    
+    <script>
+        // 定时更新统计数据
+        function updateStatistics() {
+            const articleId = "{{ article.id }}";
+            fetch(`/apps/article/${articleId}/statistics/`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('total-readings').textContent = data.total_readings;
+                    document.getElementById('unique-readers').textContent = data.unique_readers;
+                    document.getElementById('statistics-timestamp').textContent = data.timestamp;
+                })
+                .catch(error => console.error('更新统计数据失败:', error));
+        }
+        
+        // 每30秒更新一次统计数据
+        setInterval(updateStatistics, 30000);
+    </script>
+</body>
+</html>
